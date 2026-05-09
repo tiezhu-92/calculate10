@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5个数字组合匹配10的倍数</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+            background: linear-gradient(90deg, #6a11cb, #2575fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .description {
+            text-align: center;
+            color: #555;
+            margin-bottom: 30px;
+            line-height: 1.5;
+            font-size: 1.05rem;
+        }
+        
+        .input-section {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .input-group label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        .number-input {
+            width: 70px;
+            height: 70px;
+            font-size: 2.2rem;
+            text-align: center;
+            border: 3px solid #ddd;
+            border-radius: 12px;
+            outline: none;
+            transition: all 0.3s;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .number-input:focus {
+            border-color: #6a11cb;
+            box-shadow: 0 0 0 3px rgba(106, 17, 203, 0.2);
+        }
+        
+        .number-input.valid {
+            border-color: #2ecc71;
+        }
+        
+        .number-input.invalid {
+            border-color: #e74c3c;
+        }
+        
+        .button-section {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        button {
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        #check-btn {
+            background: linear-gradient(90deg, #6a11cb, #2575fc);
+            color: white;
+        }
+        
+        #reset-btn {
+            background: linear-gradient(90deg, #f093fb, #f5576c);
+            color: white;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 14px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:active {
+            transform: translateY(-1px);
+        }
+        
+        .result-section {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 120px;
+            border: 2px dashed #ddd;
+        }
+        
+        .result-title {
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        #result {
+            font-size: 1.2rem;
+            line-height: 1.6;
+        }
+        
+        .no-combination {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+        
+        .combination {
+            display: inline-block;
+            background: linear-gradient(90deg, #6a11cb, #2575fc);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            margin: 5px;
+            font-weight: 600;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .instructions {
+            background-color: #e8f4fc;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            border-left: 5px solid #3498db;
+        }
+        
+        .instructions h3 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+            color: #444;
+        }
+        
+        .instructions li {
+            margin-bottom: 5px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .input-section {
+                gap: 10px;
+            }
+            
+            .number-input {
+                width: 60px;
+                height: 60px;
+                font-size: 1.8rem;
+            }
+            
+            .button-section {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            button {
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>5个数字组合匹配10的倍数</h1>
+        <p class="description">输入5个个位数整数，程序将检测是否有任意3个数字相加为10的倍数</p>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <label for="num1">数字 1</label>
+                <input type="text" id="num1" class="number-input" maxlength="1" inputmode="numeric" data-index="1">
+            </div>
+            <div class="input-group">
+                <label for="num2">数字 2</label>
+                <input type="text" id="num2" class="number-input" maxlength="1" inputmode="numeric" data-index="2">
+            </div>
+            <div class="input-group">
+                <label for="num3">数字 3</label>
+                <input type="text" id="num3" class="number-input" maxlength="1" inputmode="numeric" data-index="3">
+            </div>
+            <div class="input-group">
+                <label for="num4">数字 4</label>
+                <input type="text" id="num4" class="number-input" maxlength="1" inputmode="numeric" data-index="4">
+            </div>
+            <div class="input-group">
+                <label for="num5">数字 5</label>
+                <input type="text" id="num5" class="number-input" maxlength="1" inputmode="numeric" data-index="5">
+            </div>
+        </div>
+        
+        <div class="button-section">
+            <button id="check-btn">检测组合</button>
+            <button id="reset-btn">重置</button>
+        </div>
+        
+        <div class="result-section">
+            <div class="result-title">检测结果：</div>
+            <div id="result">等待输入...</div>
+        </div>
+        
+        <div class="instructions">
+            <h3>使用说明：</h3>
+            <ul>
+                <li>在输入框中输入5个个位数整数（0-9）</li>
+                <li>输入完成后会自动跳转到下一个输入框</li>
+                <li>点击"检测组合"按钮检查是否有任意3个数字之和为10的倍数</li>
+                <li>点击"重置"按钮可以重新开始</li>
+                <li>示例：输入 1, 2, 3, 4, 5 → 找到组合 1+4+5=10</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const inputs = document.querySelectorAll('.number-input');
+        const checkBtn = document.getElementById('check-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const resultDiv = document.getElementById('result');
+        
+        // 输入框自动跳转功能
+        inputs.forEach((input, index) => {
+            // 输入验证
+            input.addEventListener('input', function() {
+                const value = this.value;
+                
+                // 验证是否为数字
+                if (value && !/^\d$/.test(value)) {
+                    this.value = value.slice(0, -1);
+                    this.classList.add('invalid');
+                    this.classList.remove('valid');
+                    return;
+                }
+                
+                // 更新输入框样式
+                if (value) {
+                    this.classList.add('valid');
+                    this.classList.remove('invalid');
+                } else {
+                    this.classList.remove('valid');
+                    this.classList.remove('invalid');
+                }
+                
+                // 自动跳转到下一个输入框
+                if (value && index < inputs.length - 1) {
+                    inputs[index + 1].focus();
+                }
+            });
+            
+            // 处理退格键
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Backspace' && !this.value && index > 0) {
+                    inputs[index - 1].focus();
+                }
+            });
+            
+            // 按下Enter键触发检查
+            input.addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') {
+                    if (index === inputs.length - 1) {
+                        checkCombinations();
+                    } else {
+                        inputs[index + 1].focus();
+                    }
+                }
+            });
+        });
+        
+        // 检测组合函数
+        function checkCombinations() {
+            const numbers = [];
+            let allValid = true;
+            
+            // 收集输入的数字
+            inputs.forEach(input => {
+                const value = input.value;
+                if (value && /^\d$/.test(value)) {
+                    numbers.push(parseInt(value));
+                } else {
+                    allValid = false;
+                }
+            });
+            
+            // 检查是否所有输入框都已填写
+            if (!allValid || numbers.length !== 5) {
+                resultDiv.innerHTML = '<span class="no-combination">请填写所有5个数字！</span>';
+                return;
+            }
+            
+            // 计算所有可能的3个数字组合
+            const combinations = [];
+            const n = numbers.length;
+            
+            for (let i = 0; i < n - 2; i++) {
+                for (let j = i + 1; j < n - 1; j++) {
+                    for (let k = j + 1; k < n; k++) {
+                        const a = numbers[i];
+                        const b = numbers[j];
+                        const c = numbers[k];
+                        const sum = a + b + c;
+                        
+                        if (sum % 10 === 0) {
+                            combinations.push([a, b, c]);
+                        }
+                    }
+                }
+            }
+            
+            // 显示结果
+            if (combinations.length > 0) {
+                let resultHTML = `找到 ${combinations.length} 个组合：<br><br>`;
+                
+                combinations.forEach(comb => {
+                    const sum = comb[0] + comb[1] + comb[2];
+                    resultHTML += `<span class="combination">${comb[0]} + ${comb[1]} + ${comb[2]} = ${sum}</span> `;
+                });
+                
+                resultDiv.innerHTML = resultHTML;
+            } else {
+                resultDiv.innerHTML = `<span class="no-combination">无组合：没有找到任意3个数字相加为10的倍数</span>`;
+            }
+        }
+        
+        // 重置功能
+        function resetInputs() {
+            inputs.forEach(input => {
+                input.value = '';
+                input.classList.remove('valid');
+                input.classList.remove('invalid');
+            });
+            
+            resultDiv.innerHTML = '等待输入...';
+            inputs[0].focus();
+        }
+        
+        // 事件监听
+        checkBtn.addEventListener('click', checkCombinations);
+        resetBtn.addEventListener('click', resetInputs);
+        
+        // 初始聚焦到第一个输入框
+        inputs[0].focus();
+        
+        // 示例数据填充（用于测试）
+        function fillExample() {
+            const exampleNumbers = [1, 2, 3, 4, 5];
+            
+            inputs.forEach((input, index) => {
+                if (index < exampleNumbers.length) {
+                    input.value = exampleNumbers[index];
+                    input.classList.add('valid');
+                }
+            });
+            
+            // 聚焦到最后一个输入框
+            inputs[4].focus();
+        }
+        
+        // 可选：加载页面时填充示例数据（取消注释以下行）
+        // window.addEventListener('DOMContentLoaded', fillExample);
+    </script>
+</body>
+</html>
